@@ -98,6 +98,5 @@ Two virtualenvs:
 - **Open items:**
   1. Finish the baseline generation (Ragas) eval; the cache resumes it. The Phase 3 cache entries don't match current settings (Phase 4 changed the prompt and added the gate), so this is a full run.
   2. Latency on real Render hardware. At `--cpus=0.1` on arm64 a warm answer takes ~27 s, ~23 s of it retrieval (`evals/results/2026-12-05_latency_arm64.md`).
-  3. Check the fresh-clone quickstart.
-  4. Add a `GROQ_API_KEY` repo secret if the owner wants `eval-weekly.yml` (the memory workflow also uses it for real LLM calls when present).
-  5. The refusal gate refuses "How does CRAG decide when to fall back to web search?" (best score 0.57). Consider adding such phrasings to the golden set.
+  3. Add a `GROQ_API_KEY` repo secret if the owner wants `eval-weekly.yml` (the memory workflow also uses it for real LLM calls when present).
+  4. The refusal gate refuses casual phrasings: 4 of the 6 `para-` probe items (`evals/results/2026-12-05_refusal_paraphrase_probe.md`). They are unverified until the owner reviews them. Fixing this is a design choice (e.g. a lower threshold, or gating after a query rewrite), not a tuning tweak.
