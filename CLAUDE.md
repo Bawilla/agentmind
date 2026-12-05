@@ -44,8 +44,8 @@ make lint               # ruff check + format check (line length 100)
 make typecheck          # mypy src (new package code is strict)
 make test               # pytest
 make run                # uvicorn on :10000 with reload
-make eval-retrieval CONFIG=default EVAL_ARGS=--include-unverified   # no LLM calls
-make eval CONFIG=baseline EVAL_ARGS=--include-unverified            # full; uses the eval venv
+make eval-retrieval CONFIG=default   # no LLM calls
+make eval CONFIG=baseline            # full; uses the eval venv
 make docker-build docker-run   # image Render deploys, capped at 512 MB
 ```
 
@@ -80,7 +80,7 @@ Two virtualenvs:
 - **Honesty.**
   - Every number in the README or docs must come from a saved run in `evals/results/`.
   - Flat or negative results get reported as they are.
-  - `evals/golden.jsonl` is LLM-drafted and **not hand-checked** (`"verified": false`). Never describe it as hand-checked until the owner confirms they've checked it.
+  - `evals/golden.jsonl` was LLM-drafted, then hand-checked by the owner on 2026-12-05; all 67 items are `"verified": true`. Any new or edited item starts as `"verified": false`, and only the owner flips it.
 - **Code.** Type hints on everything new. Mock the LLM in unit tests and use the conftest fakes; tests must never call Groq.
 
 ## Conventions
@@ -89,14 +89,13 @@ Two virtualenvs:
 - **Eval configs.** Each file in `evals/configs/*.json` pins all its retrieval flags, so changing a default never silently changes an old config. `default.json` is the shipped config.
 - **Statistics.** Results carry bootstrap 95% CIs, and config comparisons use a paired bootstrap.
 - **Refusal.** The threshold is `REFUSAL_THRESHOLD=0.70`, chosen by `evals/sweep_refusal.py`. Re-run the sweep whenever the retriever changes.
-- **CI eval gate.** `evals/check_thresholds.py` enforces the floors in `evals/thresholds.json`. It scores verified golden items only, so it's a no-op until the golden set is verified.
+- **CI eval gate.** `evals/check_thresholds.py` enforces the floors in `evals/thresholds.json`. It scores verified golden items only.
 
 ## Status (Dec 2026)
 
 - **PRs.** Phases 1-6 are stacked PRs: #4 -> #5 -> #6 -> #7 -> #8 -> #9, each based on the previous one. The owner merges them in that order. `phase-6-docs` has everything.
-- **Shipped retrieval** on the draft golden set (54 answerable questions): hybrid BM25 + dense with RRF, plus the cross-encoder rerank, on 800/100 chunks. recall@5 went from 0.648 to 0.926 and MRR from 0.565 to 0.903.
+- **Shipped retrieval** on the hand-verified golden set (54 answerable questions): hybrid BM25 + dense with RRF, plus the cross-encoder rerank, on 800/100 chunks. recall@5 went from 0.648 to 0.926 and MRR from 0.565 to 0.903.
 - **Open items:**
-  1. The owner verifies the golden set.
   2. Confirm Docker memory on amd64. The arm64 build peaks at 304 MiB (cgroup) with the reranker, see `evals/results/2026-12-05_docker_memory.md`; amd64 under Rosetta was too slow to measure locally. `.github/workflows/memory.yml` measures it on an x86 runner for PRs that touch the image.
   3. Finish the baseline generation (Ragas) eval; the cache resumes it. The Phase 3 cache entries don't match current settings (Phase 4 changed the prompt and added the gate), so this is a full run.
   4. Latency on real Render hardware. At `--cpus=0.1` on arm64 a warm answer takes ~27 s, ~23 s of it retrieval (`evals/results/2026-12-05_latency_arm64.md`).
