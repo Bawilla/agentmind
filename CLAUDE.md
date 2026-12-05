@@ -93,10 +93,9 @@ Two virtualenvs:
 
 ## Status (Dec 2026)
 
-- **PRs.** Phases 1-6 are stacked PRs: #4 -> #5 -> #6 -> #7 -> #8 -> #9, each based on the previous one. The owner merges them in that order. `phase-6-docs` has everything.
+- **PRs.** Phases 1-6 (#4-#9) were merged into `main` in order on 2026-12-05 and deployed to Render (`c7165a3`).
 - **Shipped retrieval** on the hand-verified golden set (54 answerable questions): hybrid BM25 + dense with RRF, plus the cross-encoder rerank, on 800/100 chunks. recall@5 went from 0.648 to 0.926 and MRR from 0.565 to 0.903.
+- **CI secrets.** `GROQ_API_KEY` is a repo secret (2026-12-05): `eval-weekly.yml` spends most of a day's Groq quota every Monday, and the `Memory` job makes real LLM calls.
 - **Open items:**
   1. Run the generation (Ragas) eval for the shipped config: `make eval CONFIG=default`. Baseline is done (faithfulness 0.684, answer relevancy 0.652, `evals/results/2026-12-05_baseline.json`). One config per day of quota.
-  2. Latency on real Render hardware. At `--cpus=0.1` on arm64 a warm answer takes ~27 s, ~23 s of it retrieval (`evals/results/2026-12-05_latency_arm64.md`).
-  3. Add a `GROQ_API_KEY` repo secret if the owner wants `eval-weekly.yml` (the memory workflow also uses it for real LLM calls when present).
-  4. The refusal gate refuses casual phrasings: 4 of the 6 `para-` probe items (`evals/results/2026-12-05_refusal_paraphrase_probe.md`). They are owner-verified and tracked as a separate `paraphrase` type, kept out of the main metrics and the sweep. Fixing this is a design choice (e.g. a lower threshold, or gating after a query rewrite), not a tuning tweak.
+  2. The refusal gate refuses casual phrasings: 4 of the 6 `para-` probe items (`evals/results/2026-12-05_refusal_paraphrase_probe.md`). They are owner-verified and tracked as a separate `paraphrase` type, kept out of the main metrics and the sweep. Fixing this is a design choice (e.g. a lower threshold, or gating after a query rewrite), not a tuning tweak.
