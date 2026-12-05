@@ -31,3 +31,6 @@ monitoring/reports/
 # ECS task definition contains secrets — never commit
 task-definition.json
 trust-policy.json
+
+# Evaluation caches (pipeline outputs, judge scores, per-config indexes)
+evals/.cache/
