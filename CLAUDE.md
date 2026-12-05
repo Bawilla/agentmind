@@ -88,16 +88,16 @@ Two virtualenvs:
 - **Index.** Chunk ids are `sha256(source|page|text)[:32]` and upserts are idempotent. `index_version` hashes `papers.txt`, the chunking settings and the embedding model; the CI eval gate caches the index by it.
 - **Eval configs.** Each file in `evals/configs/*.json` pins all its retrieval flags, so changing a default never silently changes an old config. `default.json` is the shipped config.
 - **Statistics.** Results carry bootstrap 95% CIs, and config comparisons use a paired bootstrap.
-- **Refusal.** The threshold is `REFUSAL_THRESHOLD=0.67`, chosen by `evals/sweep_refusal.py`. Re-run the sweep whenever the retriever changes.
+- **Refusal.** The threshold is `REFUSAL_THRESHOLD=0.70`, chosen by `evals/sweep_refusal.py`. Re-run the sweep whenever the retriever changes.
 - **CI eval gate.** `evals/check_thresholds.py` enforces the floors in `evals/thresholds.json`. It scores verified golden items only, so it's a no-op until the golden set is verified.
 
 ## Status (Dec 2026)
 
 - **PRs.** Phases 1-6 are stacked PRs: #4 -> #5 -> #6 -> #7 -> #8 -> #9, each based on the previous one. The owner merges them in that order. `phase-6-docs` has everything.
-- **Shipped retrieval** on the draft golden set (54 answerable questions): hybrid BM25 + dense with RRF, plus the cross-encoder rerank, on 800/100 chunks. recall@5 went from 0.648 to 0.917 and MRR from 0.565 to 0.900.
+- **Shipped retrieval** on the draft golden set (54 answerable questions): hybrid BM25 + dense with RRF, plus the cross-encoder rerank, on 800/100 chunks. recall@5 went from 0.648 to 0.926 and MRR from 0.565 to 0.903.
 - **Open items:**
   1. The owner verifies the golden set.
-  2. Re-measure Docker memory with the reranker; Phase 1 peaked at 274 MiB without it.
+  2. Confirm Docker memory on amd64. The arm64 build peaks at 304 MiB (cgroup) with the reranker, see `evals/results/2026-12-05_docker_memory.md`; amd64 under Rosetta was too slow to measure locally.
   3. Finish the baseline generation (Ragas) eval; the cache resumes it.
   4. Measure latency at 0.1 CPU.
   5. Record the demo GIF (`scripts/record_demo.py`).
