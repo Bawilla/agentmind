@@ -96,9 +96,8 @@ Two virtualenvs:
 - **PRs.** Phases 1-6 are stacked PRs: #4 -> #5 -> #6 -> #7 -> #8 -> #9, each based on the previous one. The owner merges them in that order. `phase-6-docs` has everything.
 - **Shipped retrieval** on the hand-verified golden set (54 answerable questions): hybrid BM25 + dense with RRF, plus the cross-encoder rerank, on 800/100 chunks. recall@5 went from 0.648 to 0.926 and MRR from 0.565 to 0.903.
 - **Open items:**
-  2. Confirm Docker memory on amd64. The arm64 build peaks at 304 MiB (cgroup) with the reranker, see `evals/results/2026-12-05_docker_memory.md`; amd64 under Rosetta was too slow to measure locally. `.github/workflows/memory.yml` measures it on an x86 runner for PRs that touch the image.
-  3. Finish the baseline generation (Ragas) eval; the cache resumes it. The Phase 3 cache entries don't match current settings (Phase 4 changed the prompt and added the gate), so this is a full run.
-  4. Latency on real Render hardware. At `--cpus=0.1` on arm64 a warm answer takes ~27 s, ~23 s of it retrieval (`evals/results/2026-12-05_latency_arm64.md`).
-  5. Check the fresh-clone quickstart.
-  6. Add a `GROQ_API_KEY` repo secret if the owner wants `eval-weekly.yml` (the memory workflow also uses it for real LLM calls when present).
-  7. The refusal gate refuses "How does CRAG decide when to fall back to web search?" (best score 0.57). Consider adding such phrasings to the golden set.
+  1. Finish the baseline generation (Ragas) eval; the cache resumes it. The Phase 3 cache entries don't match current settings (Phase 4 changed the prompt and added the gate), so this is a full run.
+  2. Latency on real Render hardware. At `--cpus=0.1` on arm64 a warm answer takes ~27 s, ~23 s of it retrieval (`evals/results/2026-12-05_latency_arm64.md`).
+  3. Check the fresh-clone quickstart.
+  4. Add a `GROQ_API_KEY` repo secret if the owner wants `eval-weekly.yml` (the memory workflow also uses it for real LLM calls when present).
+  5. The refusal gate refuses "How does CRAG decide when to fall back to web search?" (best score 0.57). Consider adding such phrasings to the golden set.
