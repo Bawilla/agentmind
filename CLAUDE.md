@@ -81,6 +81,11 @@ Two virtualenvs:
   - Every number in the README or docs must come from a saved run in `evals/results/`.
   - Flat or negative results get reported as they are.
   - `evals/golden.jsonl` was LLM-drafted, then hand-checked by the owner on 2026-12-05; all 67 items are `"verified": true`. Any new or edited item starts as `"verified": false`, and only the owner flips it.
+- **Commits and docs.**
+  - Commit subjects are short and imperative ("Add BM25 fusion", "Fix reranker OOM"). Add a body only when the why isn't obvious, and keep it to a few lines; the numbers belong in `evals/results/`, not in commit messages.
+  - Prefer several small commits over one large one.
+  - In anything public (README, docs, PR descriptions, commit messages), write as me in the first person. Never refer to me as "the owner" or "the project owner".
+  - PR descriptions: what changed and why, plus anything I should check. No banners or update headers.
 - **Code.** Type hints on everything new. Mock the LLM in unit tests and use the conftest fakes; tests must never call Groq.
 
 ## Conventions
